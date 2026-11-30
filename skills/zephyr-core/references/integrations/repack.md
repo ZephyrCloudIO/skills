@@ -99,7 +99,7 @@ In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfi
   the platform and write `zephyr-remote-*` files where Re.Pack copies local
   chunks (`--assets-dest` on iOS, the `--bundle-output` directory on Android).
 - A remote that did not resolve, cannot be downloaded, or has two files with the
-  same name fails the build with `ZE10038` naming it, even outside CI. Fix the
+  same name fails the build with `ZE10039` naming it, even outside CI. Fix the
   remote or add it to `exclude`.
 - Runtime order per remote: network, then the embedded copy
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).

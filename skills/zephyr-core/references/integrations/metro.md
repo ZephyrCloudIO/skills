@@ -113,7 +113,7 @@ In a JS config, use `/** @type {import('zephyr-metro-plugin').ZephyrMetroConfig}
   `--bundle-output` (iOS: `--assets-dest` when set). The release build then
   packages them.
 - A remote that did not resolve or cannot be downloaded fails the build with
-  `ZE10038` naming it. Fix the remote or add it to `exclude`; do not remove the
+  `ZE10039` naming it. Fix the remote or add it to `exclude`; do not remove the
   option to get a green build.
 - Runtime order per remote: network, then the last manifest loaded online when
   its container is cached, then the embedded copy
