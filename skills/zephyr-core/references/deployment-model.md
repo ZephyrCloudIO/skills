@@ -39,6 +39,7 @@ Source: `https://docs.zephyr-cloud.io/reference/architecture.md`
 
 - Mutable named selector.
 - Usually resolves to the newest matching version based on rules, but can also be pinned manually to a fixed version.
+- A rule "Environment is X" matches builds labeled X: by `ZE_ENV`, or by `environment` in `zephyr.config.*` (`${target}` becomes the build target; `ZE_ENV` wins).
 - Good for dynamic channels like `main`, `beta`, `release`, `stable`.
 
 ### Environment

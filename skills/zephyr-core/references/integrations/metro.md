@@ -86,6 +86,26 @@ as normal for host bundles written elsewhere, such as by the Xcode bundling
 phase. For custom output paths, RNEF details, or a hand-written command
 wrapper, read [publication commands](metro-publication-commands.md).
 
+## Label builds for an environment
+
+A tag rule "Environment is `production-ios`" picks up builds labeled
+`production-ios`. Release builds bundle inside Xcode, Gradle or EAS Build, which
+do not pass shell or `package.json` script variables on, so set the label in
+the app's `zephyr.config.*`; `${target}` becomes the `--platform` value:
+
+```javascript
+// zephyr.config.cjs
+module.exports = {
+  environment: 'production-${target}', // production-ios, production-android
+};
+```
+
+Write it in plain quotes, not a template literal. A non-empty `ZE_ENV` wins
+over the file, for a one-off CI override. The build log names the source:
+`Using environment: production-ios (from zephyr.config)`. A plugin that rejects
+the field as unknown (`ZE40002`) predates it; upgrade when authorized, or set
+`ZE_ENV` in each native build.
+
 ## Avoid misleading fixes
 
 - Do not expect `withZephyr()` alone to deploy. Its success log states that no

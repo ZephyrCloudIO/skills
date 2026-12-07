@@ -76,6 +76,26 @@ the deployment URL after upload; a failing hook is logged and does not fail
 the build. The deployment plugin does not skip development compilations, so
 publish through the app's existing production bundle command for each platform.
 
+## Label builds for an environment
+
+A tag rule "Environment is `production-ios`" picks up builds labeled
+`production-ios`. Release builds bundle inside Xcode, Gradle or EAS Build, which
+do not pass shell or `package.json` script variables on, so set the label in
+the app's `zephyr.config.*`; `${target}` becomes the build target:
+
+```javascript
+// zephyr.config.cjs
+module.exports = {
+  environment: 'production-${target}', // production-ios, production-android
+};
+```
+
+Write it in plain quotes, not a template literal. A non-empty `ZE_ENV` wins
+over the file, for a one-off CI override. The build log names the source:
+`Using environment: production-ios (from zephyr.config)`. A plugin that rejects
+the field as unknown (`ZE40002`) predates it; upgrade when authorized, or set
+`ZE_ENV` in each native build.
+
 ## Avoid misleading fixes
 
 - Do not pass a config object to the inner call. `withZephyr()(config)` with an
