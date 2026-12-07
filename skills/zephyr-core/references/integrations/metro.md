@@ -10,9 +10,12 @@ dependency only when dependency changes are authorized.
 
 The integration has two separate parts:
 
-- `withZephyr()` is configuration-only. It resolves the remotes passed to it,
-  writes `assets/zephyr-manifest.json`, and serves that manifest from the Metro
-  dev server. It never uploads artifacts.
+- `withZephyr()` is configuration-only. Inside a `bundle-mf-host` or
+  `bundle-mf-remote` run it targets that command's `--platform`, resolves the
+  remotes passed to it, writes `assets/zephyr-manifest.json`, and rewrites
+  `ZE_PUBLIC_*` reads. Outside one (Metro or Expo dev server, plain
+  `react-native bundle`) it returns the Metro config untouched: no login, no
+  requests, no files. It never uploads artifacts.
 - The `bundle-mf-host` and `bundle-mf-remote` commands publish. They wrap the
   commands from `@module-federation/metro`, which is loaded from the app's own
   dependencies and is not a declared peer of this package.
@@ -74,8 +77,17 @@ npx react-native bundle-mf-remote --platform ios
 npx react-native bundle-mf-remote --platform android
 ```
 
-`withZephyr({ target })` accepts the same two values. Its `remotes` option only
-feeds the runtime manifest; it is separate from the federation `remotes`.
+`withZephyr()` takes the platform from that `--platform`; do not parse argv or
+set an environment variable for it. `withZephyr({ target })` is optional and
+accepts the same two values. Inside a command it must equal `--platform`, or
+the command fails before resolving remotes. Outside a command it opts back in
+to configuring Metro for that platform (login, remote resolution, manifest
+file, dev-server manifest endpoint). Its `remotes` option only feeds the
+runtime manifest; it is separate from the federation `remotes`.
+
+`zephyr-metro-plugin` 1.10.0 and older need `target`: without it they resolve
+remotes for `web`, and they configure Zephyr on every Metro config load,
+including the dev server.
 
 ## Publication lifecycle
 
@@ -92,8 +104,12 @@ wrapper, read [publication commands](metro-publication-commands.md).
   artifacts were uploaded; register a publication command.
 - Do not pass `--output` to move a remote bundle out of `dist`. Zephyr still
   reads `dist/<platform>` and can miss the new output or upload stale files.
-- Do not hard-code `target` from an environment variable without checking it is
-  `ios` or `android`; other values throw.
+- Do not derive `target` from `process.argv` or an environment variable, and
+  do not gate `withZephyr()` on the command name. It follows `--platform` and
+  is inert outside the publication commands.
+- Do not load an object- or promise-exported `metro.config.js` before the
+  publication command in the same process. Node caches that evaluation, and
+  the command fails because `withZephyr()` ran without its platform.
 - Do not set `global.__METRO_FEDERATION_CONFIG` by hand to silence the missing
   config error. Fix the `withModuleFederation` wrapping in `metro.config.js`.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.
@@ -104,8 +120,8 @@ Run the authorized publication command for each required platform with the
 app's package runner. Confirm the bundle exists under `dist/<platform>` and
 that the command printed `Bundle artifacts uploaded to Zephyr.` followed by
 `Success.`, which appear only after publication resolves. A Metro dev server or
-`react-native bundle` run shows configuration success, not deployment. Report
-that distinction.
+`react-native bundle` run does not touch Zephyr at all. Report that
+distinction.
 
 On failure, keep the actionable `ZephyrError` and fix the matching config,
 platform, or credential issue. Do not suppress errors or claim that a build
