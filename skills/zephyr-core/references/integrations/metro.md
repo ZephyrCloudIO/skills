@@ -10,12 +10,15 @@ dependency only when dependency changes are authorized.
 
 The integration has two separate parts:
 
-- `withZephyr()` is configuration-only. Inside a `bundle-mf-host` or
-  `bundle-mf-remote` run it targets that command's `--platform`, resolves the
-  remotes passed to it, writes `assets/zephyr-manifest.json`, and rewrites
-  `ZE_PUBLIC_*` reads. Outside one (Metro or Expo dev server, plain
-  `react-native bundle`) it returns the Metro config untouched: no login, no
-  requests, no files. It never uploads artifacts.
+- `withZephyr()` is configuration-only and never uploads. Inside a
+  `bundle-mf-host` or `bundle-mf-remote` run it targets that command's
+  `--platform`, resolves the remotes passed to it, writes
+  `assets/zephyr-manifest.json`, and rewrites `ZE_PUBLIC_*` reads into runtime
+  lookups. Outside one (Metro or Expo dev server, plain `react-native bundle`)
+  and without `target`, it does not configure Zephyr (no login, requests or
+  manifest); it only compiles `ZE_PUBLIC_*` reads to their build-time values,
+  writing a transformer module under `node_modules/.zephyr-metro/`. With
+  `target` set outside a command, it configures Zephyr for that platform.
 - The `bundle-mf-host` and `bundle-mf-remote` commands publish. They wrap the
   commands from `@module-federation/metro`, which is loaded from the app's own
   dependencies and is not a declared peer of this package.
@@ -79,15 +82,16 @@ npx react-native bundle-mf-remote --platform android
 
 `withZephyr()` takes the platform from that `--platform`; do not parse argv or
 set an environment variable for it. `withZephyr({ target })` is optional and
-accepts the same two values. Inside a command it must equal `--platform`, or
-the command fails before resolving remotes. Outside a command it opts back in
-to configuring Metro for that platform (login, remote resolution, manifest
-file, dev-server manifest endpoint). Its `remotes` option only feeds the
-runtime manifest; it is separate from the federation `remotes`.
+accepts the same two values. Inside a command `--platform` wins: a `target`
+that differs is ignored, with one warning per command naming both values;
+remove `target` when you see it. Outside a command `target` opts in to
+configuring Metro for that platform (login, remote resolution, manifest file,
+dev-server manifest endpoint). Its `remotes` option only feeds the runtime
+manifest; it is separate from the federation `remotes`.
 
-`zephyr-metro-plugin` 1.10.0 and older need `target`: without it they resolve
-remotes for `web`, and they configure Zephyr on every Metro config load,
-including the dev server.
+This is the behavior of `zephyr-metro-plugin` releases after 1.10.0. Version
+1.10.0 and older need `target`: without it they resolve remotes for `web`, and
+they configure Zephyr on every Metro config load, including the dev server.
 
 ## Publication lifecycle
 
@@ -106,7 +110,8 @@ wrapper, read [publication commands](metro-publication-commands.md).
   reads `dist/<platform>` and can miss the new output or upload stale files.
 - Do not derive `target` from `process.argv` or an environment variable, and
   do not gate `withZephyr()` on the command name. It follows `--platform` and
-  is inert outside the publication commands.
+  does not configure Zephyr outside the publication commands unless `target`
+  is set.
 - Do not load an object- or promise-exported `metro.config.js` before the
   publication command in the same process. Node caches that evaluation, and
   the command fails because `withZephyr()` ran without its platform.
@@ -120,8 +125,8 @@ Run the authorized publication command for each required platform with the
 app's package runner. Confirm the bundle exists under `dist/<platform>` and
 that the command printed `Bundle artifacts uploaded to Zephyr.` followed by
 `Success.`, which appear only after publication resolves. A Metro dev server or
-`react-native bundle` run does not touch Zephyr at all. Report that
-distinction.
+`react-native bundle` run without `target` does not contact Zephyr. Report
+that distinction.
 
 On failure, keep the actionable `ZephyrError` and fix the matching config,
 platform, or credential issue. Do not suppress errors or claim that a build
