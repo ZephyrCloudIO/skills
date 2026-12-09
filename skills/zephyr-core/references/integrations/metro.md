@@ -86,36 +86,39 @@ as normal for host bundles written elsewhere, such as by the Xcode bundling
 phase. For custom output paths, RNEF details, or a hand-written command
 wrapper, read [publication commands](metro-publication-commands.md).
 
-## Label builds for an environment
+## Set the Build Env
 
-A tag rule "Environment is `production-ios`" picks up builds labeled
-`production-ios`. Release builds bundle inside Xcode, Gradle or EAS Build, which
-do not pass shell or `package.json` script variables on, so set the label in
-the app's `zephyr.config.*`; `${target}` becomes the `--platform` value:
+`buildEnv` is the config-file form of `ZE_ENV`: the Build Env of the upload,
+which a tag's **Build Env** condition matches. It is not the name of an
+application environment. A tag rule "Build Env is `production-ios`" picks up
+builds whose Build Env is `production-ios`. Release builds bundle inside Xcode,
+Gradle or EAS Build, which do not pass shell or `package.json` script variables
+on, so set it in the app's `zephyr.config.*`; `${target}` becomes the
+`--platform` value:
 
 ```javascript
 // zephyr.config.cjs
 module.exports = {
-  environment: 'production-${target}', // production-ios, production-android
+  buildEnv: 'production-${target}', // production-ios, production-android
 };
 ```
 
 Write it in plain quotes, not a template literal. A non-empty `ZE_ENV` wins
 over the file, for a one-off CI override. The build log names the source:
-`Using environment: production-ios (from zephyr.config)`. A plugin that rejects
+`Using build env: production-ios (from zephyr.config)`. A plugin that rejects
 the field as unknown (`ZE40002`) predates it; upgrade when authorized, or set
 `ZE_ENV` in each native build. Only the `${target}` placeholder is accepted;
 any other `${...}` fails config validation.
 
-A committed `environment` labels every upload, from any machine and branch, so
-a local release build moves a tag whose only condition is that environment.
+A committed `buildEnv` applies to every upload, from any machine and branch, so
+a local release build moves a tag whose only condition is that Build Env.
 When setting it up, either add an `isCI` or branch condition to the tag, or
-label only CI builds:
+set it only for CI builds:
 
 ```javascript
 // zephyr.config.cjs
 module.exports = {
-  environment: process.env.CI ? 'production-${target}' : undefined, // undefined: no label
+  buildEnv: process.env.CI ? 'production-${target}' : undefined, // undefined: no Build Env
 };
 ```
 
