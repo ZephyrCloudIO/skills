@@ -119,8 +119,8 @@ accepts: when the file uses it, switch the file to `satisfies ZephyrMetroConfig`
   `ZE10039` naming it. Fix the remote or add it to `exclude`; do not remove the
   option to get a green build.
 - Runtime order per remote: network, then the last manifest the network served
-  (at launch or in an update check) when its container is cached, then the
-  embedded copy
+  (at launch or in an update check) when every bundle it lists is cached, then
+  the embedded copy
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
   Nested remotes are not embedded.
 

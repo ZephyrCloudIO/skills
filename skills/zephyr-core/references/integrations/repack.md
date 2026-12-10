@@ -107,6 +107,9 @@ accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
   A remote on its embedded copy loads only embedded files: a chunk its
   `mf-manifest.json` does not list fails to load. Nested remotes are not embedded.
+- The plugin owns `ScriptManager.shared.hooks.load`. Keep the app free of its
+  own `load` tap: one added earlier turns the embedded fallback off, and one
+  added later never runs.
 
 ## Avoid misleading fixes
 
