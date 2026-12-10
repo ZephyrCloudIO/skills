@@ -102,6 +102,8 @@ export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrMetr
 
 In a JS config, use `/** @type {import('zephyr-metro-plugin').ZephyrMetroConfig} */`.
 `true` embeds every declared remote; `exclude` lists remote names to leave out.
+`defineConfig` from `zephyr-agent` types only the fields every integration
+accepts: when the file uses it, switch the file to `satisfies ZephyrMetroConfig`.
 
 - It needs `zephyr-native-cache` installed and `ZephyrNativeCache.register()`
   called at startup: only its native module reads the embedded files. Without
@@ -111,12 +113,14 @@ In a JS config, use `/** @type {import('zephyr-metro-plugin').ZephyrMetroConfig}
 - Only production `bundle-mf-host` runs act on it. They download each remote as
   resolved for the platform and write `zephyr-remote-*` files next to
   `--bundle-output` (iOS: `--assets-dest` when set). The release build then
-  packages them.
+  packages them, and the build log names the directory. Development bundles and
+  `bundle-mf-remote` skip it, so a host can share the file with its remotes.
 - A remote that did not resolve or cannot be downloaded fails the build with
   `ZE10039` naming it. Fix the remote or add it to `exclude`; do not remove the
   option to get a green build.
-- Runtime order per remote: network, then the last manifest loaded online when
-  its container is cached, then the embedded copy
+- Runtime order per remote: network, then the last manifest the network served
+  (at launch or in an update check) when its container is cached, then the
+  embedded copy
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
   Nested remotes are not embedded.
 

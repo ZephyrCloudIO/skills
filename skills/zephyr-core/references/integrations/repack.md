@@ -92,6 +92,8 @@ export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrRepa
 
 In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfig} */`.
 `true` embeds every declared remote; `exclude` lists remote names to leave out.
+`defineConfig` from `zephyr-agent` types only the fields every integration
+accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig`.
 
 - It requires `@callstack/repack` 5.1 or newer (`ScriptManager` hooks); older
   versions fail the build. `zephyr-native-cache` is not needed.
@@ -103,7 +105,8 @@ In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfi
   remote or add it to `exclude`.
 - Runtime order per remote: network, then the embedded copy
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
-  Nested remotes are not embedded.
+  A remote on its embedded copy loads only embedded files: a chunk its
+  `mf-manifest.json` does not list fails to load. Nested remotes are not embedded.
 
 ## Avoid misleading fixes
 
