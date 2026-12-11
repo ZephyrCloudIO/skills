@@ -79,7 +79,3 @@ not proof of success.
 The plugin emits `zephyr-manifest.json` with resolved remotes and public
 variables. Unlike the Rspack plugin, it does not rewrite `ZE_PUBLIC_*` reads or
 inject an import map. [Environment variables](../env-vars.md) covers public variables.
-
-`target: 'tap-app'` publishes SDK-locked mini-app output: remotes are not
-rewritten and output paths are kept package-relative. Use it only for that
-artifact family.

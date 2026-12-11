@@ -36,8 +36,7 @@ The default export takes no options. To set `target`, `hooks.onDeployComplete`,
 default-exports `createZephyrReporter(options)`. Register it by relative path
 in place of the package name, for example `"reporters": ["...", "./zephyr-reporter.js"]`.
 Do not register both, because each would publish. Read
-[reporter options](parcel-options.md) for the module, the TAP
-validation rules, and multi-target output paths.
+[reporter options](parcel-options.md) for the module and multi-target output paths.
 
 The reporter does not install a federation runtime or resolve
 `zephyr:dependencies` into remote URLs. `mfConfigs` and `federation` only

@@ -22,7 +22,7 @@ export default defineConfig({
 });
 ```
 
-Options are `target` (`web`, `ios`, `android`, or `tap-app`; other values
+Options are `target` (`web`, `ios`, or `android`; other values
 throw) and `hooks.onDeployComplete`. Omit `target` for an ordinary site.
 
 ## Choose the publication path

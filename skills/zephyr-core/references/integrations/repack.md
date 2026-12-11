@@ -66,7 +66,7 @@ new Repack.plugins.ModuleFederationPluginV2({
 
 The build target is `ios` or `android`. By default it is Re.Pack's `platform`,
 so each platform build resolves and publishes separately. Any other platform
-or `target`, including `tap-app`, throws before your config function runs or a
+or `target` throws before your config function runs or a
 Zephyr build starts. With a `var` or unset library type, the container `name`
 must be a valid JavaScript identifier, such as `MobileCart`, not `mobile-cart`.
 

@@ -33,7 +33,7 @@ export default defineConfig({
 });
 ```
 
-The options are `target` (`web`, `ios`, `android`, or `tap-app`),
+The options are `target` (`web`, `ios`, or `android`),
 `wait_for_index_html`, and `hooks.onDeployComplete`, exported as
 `ZephyrModernjsPluginOptions`. `snapshotType` and `entrypoint` are accepted but
 have no effect; see the publication section below.
@@ -60,8 +60,7 @@ publication; client and server configs are not coordinated into one snapshot.
 so they do not change Modern.js output.
 
 When `NODE_ENV` is `development` as the config loads, a companion plugin sets
-the client `output.publicPath` to `auto` for the dev server, except for
-`tap-app`. Production builds keep the app's public path.
+the client `output.publicPath` to `auto` for the dev server. Production builds keep the app's public path.
 
 ## Avoid misleading fixes
 

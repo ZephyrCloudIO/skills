@@ -51,6 +51,5 @@ before uploading them:
 - If several nested SSG manifests could match, the build fails with an
   ambiguous-manifest error instead of guessing.
 
-A `tap-app` target skips the public-path change and these rewrites, because
-TAP output is locked by its SDK. Expect the local `outDir` to differ from the
+Expect the local `outDir` to differ from the
 raw Rspress output after a Federation SSG publish; that is not a corrupted build.

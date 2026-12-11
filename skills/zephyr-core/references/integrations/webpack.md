@@ -23,7 +23,7 @@ export default withZephyr()(config);
 ```
 
 A function config can return `withZephyr()({ ... })` the same way. The supported
-options are `target` (`web`, `ios`, `android`, or `tap-app`), `wait_for_index_html`,
+options are `target` (`web`, `ios`, or `android`), `wait_for_index_html`,
 `hooks.onDeployComplete`, and, for config arrays only, `snapshotType` and
 `entrypoint`. Options prefixed with `__` are reserved for framework adapters.
 

@@ -52,7 +52,7 @@ publication fails instead of guessing.
 
 ## Public variables
 
-For non-`tap-app` targets, the Rspack layer rewrites first-party
+The Rspack layer rewrites first-party
 `process.env.ZE_PUBLIC_*` and `import.meta.env.ZE_PUBLIC_*` reads to an import
 of the external module `env:vars:<application uid>`, emits
 `zephyr-manifest.json`, and adds the matching `<script type="importmap">`
@@ -75,10 +75,3 @@ uploaded.
 version URL; `info.url` is that URL. The exported `onDeploymentDone()` promise
 resolves when a publication attempt ends, including failed attempts, so it is
 not proof of success.
-
-## TAP artifacts
-
-`target: 'tap-app'` publishes SDK-locked mini-app output: remotes are not
-rewritten, the import map and `ZE_PUBLIC_*` loader are skipped, SSR is not
-inferred from node compilers, and output paths stay package-relative. Use it
-only for that artifact family.

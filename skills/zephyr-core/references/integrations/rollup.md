@@ -23,8 +23,7 @@ export default defineConfig({
 ```
 
 CommonJS configs use `const { withZephyr } = require('rollup-plugin-zephyr')`.
-All options are optional: `target` (`'web'`, `'ios'`, `'android'`, or
-`'tap-app'`), `hooks.onDeployComplete`, `mfConfigs`, and `federation`. An
+All options are optional: `target` (`'web'`, `'ios'`, or `'android'`), `hooks.onDeployComplete`, `mfConfigs`, and `federation`. An
 unsupported `target` throws when `withZephyr()` is called.
 
 The application identity comes from the nearest `package.json` above the first
@@ -37,8 +36,7 @@ published under a parent workspace's name.
 This plugin does not install a federation runtime, read containers from the
 Rollup config, or resolve `zephyr:dependencies` into remote URLs. Keep the
 federation tooling the build already uses. `mfConfigs` and `federation` only
-describe containers that the build already emits. For `target: 'tap-app'` they
-are required and strictly validated. Read [TAP metadata](rollup-tap-metadata.md)
+describe containers that the build already emits. Read [federation metadata](rollup-metadata.md)
 before setting either option. The shared `zephyr-module-federation` guide covers
 the cross-project host and remote model.
 
@@ -72,8 +70,6 @@ the cross-project host and remote model.
   separate publication.
 - Do not expect `zephyr:dependencies` to rewrite remote URLs in a Rollup build.
   This plugin has no remote-resolution step.
-- Do not invent TAP metadata to satisfy validation. Supply the records the TAP
-  SDK produced for the containers that were actually built.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.
 
 ## Verify completion

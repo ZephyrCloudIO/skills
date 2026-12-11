@@ -52,7 +52,7 @@ be emitted; otherwise publication fails instead of guessing.
 
 ## Public variables and the import map
 
-For non-`tap-app` targets, the plugin adds a loader for first-party
+The plugin adds a loader for first-party
 `.js`, `.jsx`, `.ts`, and `.tsx` files (not `node_modules`). It rewrites
 `process.env.ZE_PUBLIC_*` and `import.meta.env.ZE_PUBLIC_*` reads to an import
 of the external module `env:vars:<application uid>`. It also emits
@@ -87,10 +87,3 @@ plugins from every config, and then follows that setting.
 version URL; `info.url` is that URL. The exported `onDeploymentDone()` promise
 resolves when a publication attempt ends, including failed attempts, so it is
 not proof of success.
-
-## TAP artifacts
-
-`target: 'tap-app'` publishes SDK-locked mini-app output. Publication hooks
-remain, but remotes are not rewritten, the import map and `ZE_PUBLIC_*` loader
-are skipped, and output paths stay package-relative. Use it only for that
-artifact family.

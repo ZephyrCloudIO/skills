@@ -2,11 +2,11 @@
 name: zephyr-cli
 description: Upload build output to Zephyr with zephyr-cli (ze-cli); use when a
   stack has no Zephyr bundler plugin, when wrapping a build command or deploying
-  a prebuilt directory, when publishing TAP mini-app output, or when running
+  a prebuilt directory, or when running
   ze-cli doctor to inspect project readiness.
 metadata:
   library: zephyr-cli
-  purpose: Publish an application's existing build output through ze-cli without a bundler plugin, choosing between run, deploy, watch, and doctor and confirming that an upload actually happened.
+  purpose: Publish an application's existing build output through ze-cli without a bundler plugin, choosing between run, deploy, and doctor and confirming that an upload actually happened.
   domain: cli
   type: core
 ---
@@ -32,7 +32,6 @@ Zephyr derives application identity from them.
 | -------------------------- | ---------------------------------------------------------- |
 | `ze-cli [options] <build>` | Run the build, then upload the output directory it detects |
 | `ze-cli deploy <dir>`      | The output already exists in a known directory             |
-| `ze-cli watch <dir>`       | Iterating on TAP mini-app output only (`--target tap-app`) |
 | `ze-cli doctor [dir]`      | Inspecting readiness without installing, building, or auth |
 
 ```bash
@@ -43,9 +42,10 @@ ze-cli doctor . --format json
 ```
 
 For the default run command, put `ze-cli` options before the build command;
-everything after the first non-flag argument is the command line. `deploy` and
-`watch` take their options after the directory. `--target` accepts `web`
-(default), `ios`, `android`, or `tap-app`.
+everything after the first non-flag argument is the command line. `deploy` takes
+its options after the directory. `--target` accepts `web`
+(default), `ios`, `android`, or `worker`. Use the CLI for worker builds;
+bundler plugins do not accept `worker`.
 
 Run mode detects the output directory statically from `npm`/`yarn`/`pnpm`
 scripts (followed recursively), `tsc`, `webpack`, `rollup`, `vite`, `esbuild`,
@@ -53,13 +53,9 @@ and `swc`. Commands joined with `&&` run in order and upload their common output
 ancestor. When a JavaScript config is too dynamic to analyze, run the build
 yourself and use `ze-cli deploy <dir>` with the directory you know it writes.
 
-## TAP mini-app publication
-
-`--target tap-app` requires `--metadata <path>` pointing at the JSON sidecar the
-TAP SDK emits, for `run`, `deploy`, and `watch`. The CLI rejects a missing,
-malformed, or empty sidecar, and any entry whose `federation.remote` differs
-from its `mfConfigs.filename`. `watch` rejects every other target and never
-creates a development tag; the Zephyr control plane must already authorize one.
+For prebuilt Module Federation output, pass `--metadata <path>` if the build
+emits a JSON publication sidecar. Use the bundler’s own watch mode for local
+rebuilds, such as `rsbuild build --watch`.
 
 ## Authentication
 
@@ -78,8 +74,7 @@ place credentials in `ZE_PUBLIC_*` values, which are client-visible.
   they would be passed to the build tool instead of ze-cli.
 - Do not stack `ze-cli` on top of a build that already runs a Zephyr bundler
   plugin; that publishes twice.
-- Do not use `ze-cli watch` for web development servers; doctor reports this as
-  `ZD0501`.
+- For `ZD0501`, replace the obsolete watch command with the bundler’s own watch mode.
 - Branch on doctor's `status`, `exitCode`, and finding `code`, not message text.
   Doctor exits `0` when healthy, `1` with findings, `2` for an invalid project
   path or manifest, and `3` when the scan cannot complete. Its deepest checks
