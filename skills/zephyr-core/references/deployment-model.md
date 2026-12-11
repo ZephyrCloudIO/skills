@@ -39,6 +39,7 @@ Source: `https://docs.zephyr-cloud.io/reference/architecture.md`
 
 - Mutable named selector.
 - Usually resolves to the newest matching version based on rules, but can also be pinned manually to a fixed version.
+- A rule "Build Env is X" matches builds whose Build Env is X. A build's Build Env comes from `ZE_ENV`, or from `buildEnv` in `zephyr.config.*` (`${target}` becomes the build target; `ZE_ENV` wins). A committed `buildEnv` applies to every upload from any machine or branch, so pair that rule with an `isCI` or branch condition, or set the field only in CI.
 - Good for dynamic channels like `main`, `beta`, `release`, `stable`.
 
 ### Environment
@@ -112,6 +113,7 @@ Which URL to share:
 
 - Do not say tags are immutable; they are not.
 - Do not say environments are just aliases; they also carry config and custom-domain behavior.
+- Do not call the Build Env (`ZE_ENV`, `buildEnv`) an environment; it is a label on a build that tag rules match, while an environment is the deployment target that serves a version.
 - Do not say snapshot is the same thing as version URL; the URL points at the immutable build, while snapshot is the stored artifact record underneath.
 
 ## Best docs to link
