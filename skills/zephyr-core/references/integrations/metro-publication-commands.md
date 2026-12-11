@@ -9,8 +9,10 @@ command wrappers, or `withZephyr` manifest options. It describes behavior of the
 the matching `@module-federation/metro` command:
 
 1. Reject a `--platform` other than `ios` or `android`.
-2. Load the Metro config. `withModuleFederation` must set the federation config
-   during this step.
+2. Load the Metro config with the command's `--platform` handed to
+   `withZephyr()`, restored when the command ends. `withModuleFederation`
+   must set the federation config during this step. A config Node cached from
+   an evaluation before the command, or for the other platform, fails here.
 3. Create the Zephyr build, resolve `zephyr:dependencies` and federation
    remotes, and rewrite resolved remotes in place.
 4. Update the federation manifest, then run the upstream bundle command.
@@ -66,9 +68,14 @@ options. Prefer the shipped adapters; only write a wrapper for a bespoke CLI.
 `ConfigT`. Supported options are `target`, `remotes`, `manifestPath`, and
 `failOnManifestError`; `name` is accepted but not read by the implementation.
 
-- `manifestPath` defaults to `/zephyr-manifest.json`. The dev server answers
-  that path with a no-cache JSON response, and the file is written under
-  `<projectRoot>/assets/` without the leading slash.
+- Inside a publication command the platform is the command's `--platform`; a
+  `target` that differs is ignored with a warning. Outside one, `withZephyr()`
+  without `target` does not configure Zephyr and only compiles `ZE_PUBLIC_*`
+  reads to their build-time values; with `target` it configures Metro for it.
+- `manifestPath` defaults to `/zephyr-manifest.json`. When Zephyr configures
+  Metro, the file is written under `<projectRoot>/assets/` without the leading
+  slash, and the dev server (which needs `target`, being outside a command)
+  answers that path with a no-cache JSON response.
 - Manifest write failures are logged unless `failOnManifestError: true`.
 - Other configuration errors return the original Metro config and log the
   error, unless `ZE_FAIL_BUILD=true` makes them throw.
