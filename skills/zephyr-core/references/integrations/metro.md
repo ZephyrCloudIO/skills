@@ -101,7 +101,11 @@ export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrMetr
 ```
 
 In a JS config, use `/** @type {import('zephyr-metro-plugin').ZephyrMetroConfig} */`.
-`true` embeds every declared remote; `exclude` lists remote names to leave out.
+`true` embeds every declared remote; `exclude` lists remote names, at any level,
+to leave out. `depth` (default `1`) also embeds the remotes those remotes declare:
+set `depth: 2` when a remote the host loads loads remotes of its own (a Native
+Shell loading a Host, for example) and those must work offline too. A remote
+below the first level that cannot be embedded only warns.
 `defineConfig` from `zephyr-agent` types only the fields every integration
 accepts: when the file uses it, switch the file to `satisfies ZephyrMetroConfig`.
 
@@ -122,7 +126,7 @@ accepts: when the file uses it, switch the file to `satisfies ZephyrMetroConfig`
   (at launch or in an update check) when every bundle it lists is cached, then
   the embedded copy
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
-  Nested remotes are not embedded.
+  Remotes below `depth` are not embedded.
 
 Verify by listing `zephyr-remote-*` files in the `.app` or the APK
 (`unzip -l app-release.apk | grep zephyr-remote-`). A fresh install launched

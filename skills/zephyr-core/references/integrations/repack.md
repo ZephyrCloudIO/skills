@@ -91,7 +91,11 @@ export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrRepa
 ```
 
 In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfig} */`.
-`true` embeds every declared remote; `exclude` lists remote names to leave out.
+`true` embeds every declared remote; `exclude` lists remote names, at any level,
+to leave out. `depth` (default `1`) also embeds the remotes those remotes declare:
+set `depth: 2` when a remote the host loads loads remotes of its own (a Native
+Shell loading a Host, for example) and those must work offline too. A remote
+below the first level that cannot be embedded only warns.
 `defineConfig` from `zephyr-agent` types only the fields every integration
 accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig`.
 
@@ -106,7 +110,7 @@ accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig
 - Runtime order per remote: network, then the embedded copy
   (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
   A remote on its embedded copy loads only embedded files: a chunk its
-  `mf-manifest.json` does not list fails to load. Nested remotes are not embedded.
+  `mf-manifest.json` does not list fails to load. Remotes below `depth` are not embedded.
 - The plugin owns `ScriptManager.shared.hooks.load`. Keep the app free of its
   own `load` tap: one added earlier turns the embedded fallback off, and one
   added later never runs.
