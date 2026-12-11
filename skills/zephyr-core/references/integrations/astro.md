@@ -34,8 +34,8 @@ export is the same `withZephyr` function. Do not add `vite-plugin-zephyr` to
 
 This integration does not configure Module Federation and does not resolve
 `zephyr:dependencies` into remote URLs. Its `mfConfigs` and `federation`
-options are publication metadata forwarded unchanged and are required only for
-TAP packages. Read [publication details](astro-publication.md) before
+options are optional publication metadata forwarded unchanged.
+Read [publication details](astro-publication.md) before
 setting them. The shared `zephyr-module-federation` guide covers the
 cross-project host and remote model.
 
@@ -62,8 +62,6 @@ variables](../env-vars.md) covers that model.
   `ZE_CI_TOKEN` set fails too. A denied deploy (`ZE10038`) fails any CI build when
   `ZE_FAIL_BUILD` is not set. See [Deploy
   denied](../troubleshooting.md#deploy-denied).
-- Do not set `target: 'tap-app'` on an ordinary site. TAP disables the
-  `ZE_PUBLIC_*` rewrite and requires paired federation metadata.
 - Do not assume source maps are published; `.map` files are skipped for
   ordinary sites.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.

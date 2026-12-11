@@ -1,7 +1,7 @@
-# Snapshot paths and TAP metadata
+# Snapshot paths
 
-Use this reference when choosing `output.dir`, debugging missing files in a
-published Rolldown snapshot, or publishing TAP containers. This reference
+Use this reference when choosing `output.dir` or debugging missing files in a
+published Rolldown snapshot. This reference
 describes behavior of the installed `zephyr-rolldown-plugin` release.
 
 ## How `output.dir` becomes a prefix
@@ -30,39 +30,3 @@ omitted, so removing an explicit `dir: 'dist'` removes the prefix and leaves
 the local output location unchanged. Removing any other `dir` value also moves
 the local output, which other tooling may depend on. Make either change only
 when it is authorized.
-
-## TAP targets
-
-With `target: 'tap-app'`, the plugin clears the base path so that SDK-locked
-artifact paths are uploaded unchanged, whatever `output.dir` is. TAP builds
-must pass `mfConfigs` and `federation` together:
-
-```typescript
-import { withZephyr } from 'zephyr-rolldown-plugin';
-
-withZephyr({
-  target: 'tap-app',
-  mfConfigs: [
-    { name: 'desktop', filename: 'targets/desktop/remoteEntry.mjs' },
-    { name: 'quickjs', filename: 'targets/quickjs/remoteEntry.mjs' },
-  ],
-  federation: [
-    { name: 'desktop', remote: 'targets/desktop/remoteEntry.mjs', library_type: 'module' },
-    { name: 'quickjs', remote: 'targets/quickjs/remoteEntry.mjs', library_type: 'module' },
-  ],
-});
-```
-
-Validation runs when `withZephyr()` is called and again before upload:
-
-- Both arrays must be non-empty and have the same length.
-- Every entry needs a non-empty `name`, plus `filename` for `mfConfigs` entries
-  or `remote` for `federation` entries.
-- Names, filenames, and remotes must not repeat.
-- Each `mfConfigs` entry pairs by `name` with a `federation` entry whose
-  `remote` equals its `filename`.
-
-With exactly one container, it is also sent as the legacy single `mfConfig`
-and fills the dashboard's singular remote fields. With several containers, only
-the full arrays are sent. For non-TAP targets the arrays are optional and are
-forwarded without validation.

@@ -41,8 +41,7 @@ alongside it; both would try to publish the same application.
 
 This integration does not install federation plugins and does not resolve
 `zephyr:dependencies` into remote URLs. `mfConfigs` and `federation` are
-publication metadata forwarded unchanged and are required only for TAP
-packages. Read [output and TAP packages](vinext-output-and-tap.md) before
+optional publication metadata forwarded unchanged. Read [output and snapshots](vinext-output-and-snapshots.md) before
 setting them. The shared `zephyr-module-federation` guide covers the
 cross-project host and remote model.
 
@@ -59,7 +58,7 @@ The plugin uploads the whole output root (`dist/` under the Vite root unless
 outputs when the RSC plugin exposes it, and strips unused `node:fs` and
 `node:path` side-effect imports from server JavaScript in the uploaded copy.
 Ordinary deployments are SSR snapshots for Zephyr's Cloudflare-based edge
-runtime; the server entry is auto-detected. Read [output and TAP packages](vinext-output-and-tap.md)
+runtime; the server entry is auto-detected. Read [output and snapshots](vinext-output-and-snapshots.md)
 when detection fails or the snapshot type must change.
 
 Pass `hooks: { onDeployComplete(info) { ... } }` to observe a completed
@@ -72,9 +71,6 @@ deployment; `ZephyrBuildHooks` and `DeploymentInfo` types are re-exported.
   relies on the emitted Wrangler config.
 - Do not set `entrypoint` to a source file. It must be an emitted file inside
   the output root; paths containing `..` are rejected.
-- Do not add `target: 'tap-app'` to an ordinary web app. TAP switches the
-  default snapshot to CSR, skips the manifest and import rewriting, and
-  requires paired federation metadata.
 - Do not treat a successful Vite build as publication. Upload errors are logged
   and the build continues unless `ZE_FAIL_BUILD=true` is set; only option
   validation and incomplete environments always fail the build. By default, a CI

@@ -38,8 +38,7 @@ alongside it; both would try to publish the same application.
 
 This integration does not install federation plugins and does not resolve
 `zephyr:dependencies` into remote URLs. Its `mfConfigs` and `federation`
-options are publication metadata forwarded unchanged, and they are required
-only for TAP packages. Read [output and TAP packages](tanstack-start-output-and-tap.md)
+options are optional publication metadata forwarded unchanged. Read [output and snapshots](tanstack-start-output-and-snapshots.md)
 before setting them. The shared `zephyr-module-federation` guide covers the
 cross-project host and remote model.
 
@@ -58,7 +57,7 @@ to `server/index.js` inside that root. SSR snapshots run in Zephyr's
 Cloudflare-based edge runtime, so keep a Worker-targeted server build; the
 package's example app uses `@cloudflare/vite-plugin` with
 `viteEnvironment: { name: 'ssr' }`. Read
-[output and TAP packages](tanstack-start-output-and-tap.md) when the emitted server
+[output and snapshots](tanstack-start-output-and-snapshots.md) when the emitted server
 entry, output directory, or snapshot type differ from the defaults.
 
 ## Avoid misleading fixes
@@ -67,8 +66,6 @@ entry, output directory, or snapshot type differ from the defaults.
   ordering; this plugin already runs last in the `buildApp` phase.
 - Do not set `entrypoint` to a source file such as `src/server.ts`. It must be
   an emitted file inside the output root; paths containing `..` are rejected.
-- Do not add `target: 'tap-app'` to an ordinary web app. TAP switches the
-  default snapshot to CSR and requires paired federation metadata.
 - Do not treat a successful Vite build as publication. Upload errors are logged
   and the build continues unless `ZE_FAIL_BUILD=true` is set; only option
   validation and incomplete environments always fail the build. By default, a CI

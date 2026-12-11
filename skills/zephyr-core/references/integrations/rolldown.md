@@ -22,14 +22,13 @@ export default defineConfig({
 });
 ```
 
-All options are optional: `target` (`'web'`, `'ios'`, `'android'`, or
-`'tap-app'`), `hooks.onDeployComplete`, `mfConfigs`, and `federation`. An
+All options are optional: `target` (`'web'`, `'ios'`, or `'android'`), `hooks.onDeployComplete`, `mfConfigs`, and `federation`. An
 unsupported `target` throws when `withZephyr()` is called. The application
 identity comes from the nearest `package.json` above the first `input` entry.
 
 ## Output directory and snapshot paths
 
-For every target except `tap-app`, the plugin uses the configured `output.dir`
+The plugin uses the configured `output.dir`
 as a path prefix inside the snapshot. With `dir: 'dist'`, every uploaded file is
 published under `dist/` except files whose names end in `index.html`, which stay
 at the root. Without an explicit `dir`, no prefix is added, even though Rolldown
@@ -43,10 +42,9 @@ return 404.
 
 This plugin does not install a federation runtime, read containers from the
 Rolldown config, or resolve `zephyr:dependencies` into remote URLs. `mfConfigs`
-and `federation` only describe containers that the build already emits. For
-`tap-app` they are required and strictly validated, and the output-directory
-prefix is never applied. Read [snapshot paths](rolldown-snapshot-paths.md)
-for the TAP rules. The shared `zephyr-module-federation` guide covers the
+and `federation` only describe containers that the build already emits.
+With one complete container the plugin also sends the legacy `mfConfig` field.
+With several containers it sends only the arrays. The shared `zephyr-module-federation` guide covers the
 cross-project host and remote model.
 
 ## Publication lifecycle
@@ -73,7 +71,6 @@ cross-project host and remote model.
   of every non-`index.html` file.
 - Do not expect `zephyr:dependencies` to rewrite remote URLs in a Rolldown
   build. This plugin has no remote-resolution step.
-- Do not invent TAP metadata to satisfy validation.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.
 
 ## Verify completion

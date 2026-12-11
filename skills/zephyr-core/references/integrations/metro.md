@@ -74,7 +74,7 @@ To consume per-platform remote environments from one selector, use the
 `dev-android`); see the `zephyr-module-federation` remote-resolution reference.
 
 Metro publishes native bundles only. Every entry point accepts `ios` or
-`android` and rejects any other value, including `tap-app`, before Zephyr
+`android` and rejects any other value before Zephyr
 creates a build. The publication platform comes from the command's
 `--platform`; publish each platform with its own command run:
 
