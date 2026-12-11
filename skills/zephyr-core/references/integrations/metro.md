@@ -141,6 +141,54 @@ module.exports = {
 };
 ```
 
+## Embed remotes for first-launch offline (optional)
+
+Only when the user asks for remotes that load on a first launch without
+network. Set `embedRemotes` in `zephyr.config.*`. It is not a `withZephyr()`
+option. Type the file with `ZephyrMetroConfig`, exported by
+`zephyr-metro-plugin`:
+
+```ts
+// zephyr.config.ts
+import type { ZephyrMetroConfig } from 'zephyr-metro-plugin';
+
+export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrMetroConfig;
+```
+
+In a JS config, use `/** @type {import('zephyr-metro-plugin').ZephyrMetroConfig} */`.
+`true` embeds every declared remote; `exclude` lists remote names, at any level,
+to leave out. `depth` (default `1`) also embeds the remotes those remotes declare:
+set `depth: 2` when a remote the host loads loads remotes of its own (a Native
+Shell loading a Host, for example) and those must work offline too. A remote
+below the first level that cannot be embedded only warns. With `depth` above 1, use
+`@module-federation/runtime` 2.5 or newer if a remote sets its own
+`errorLoadRemote` fallback: older runtimes drop that fallback.
+`defineConfig` from `zephyr-agent` types only the fields every integration
+accepts: when the file uses it, switch the file to `satisfies ZephyrMetroConfig`.
+
+- It needs `zephyr-native-cache` installed and `ZephyrNativeCache.register()`
+  called at startup: only its native module reads the embedded files. Without
+  it the build warns, and at runtime the app logs
+  `[zephyr-embed] <remote>: zephyr-native-cache is not registered` and behaves
+  as if the option were off.
+- Only production `bundle-mf-host` runs act on it. They download each remote as
+  resolved for the platform and write `zephyr-remote-*` files next to
+  `--bundle-output` (iOS: `--assets-dest` when set). The release build then
+  packages them, and the build log names the directory. Development bundles and
+  `bundle-mf-remote` skip it, so a host can share the file with its remotes.
+- A remote that did not resolve or cannot be downloaded fails the build with
+  `ZE10039` naming it. Fix the remote or add it to `exclude`; do not remove the
+  option to get a green build.
+- Runtime order per remote: network, then the last manifest the network served
+  (at launch or in an update check) when every bundle it lists is cached, then
+  the embedded copy
+  (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
+  Remotes below `depth` are not embedded.
+
+Verify by listing `zephyr-remote-*` files in the `.app` or the APK
+(`unzip -l app-release.apk | grep zephyr-remote-`). A fresh install launched
+offline should then render the remotes.
+
 ## Avoid misleading fixes
 
 - Do not expect `withZephyr()` alone to deploy. Its success log states that no

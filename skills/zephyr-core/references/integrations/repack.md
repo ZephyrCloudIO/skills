@@ -115,6 +115,47 @@ module.exports = {
 };
 ```
 
+## Embed remotes for first-launch offline (optional)
+
+Only when the user asks for remotes that load on a first launch without
+network. Set `embedRemotes` in `zephyr.config.*`. It is not a `withZephyr()`
+option. Type the file with `ZephyrRepackConfig`, exported by
+`zephyr-repack-plugin`:
+
+```ts
+// zephyr.config.ts
+import type { ZephyrRepackConfig } from 'zephyr-repack-plugin';
+
+export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrRepackConfig;
+```
+
+In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfig} */`.
+`true` embeds every declared remote; `exclude` lists remote names, at any level,
+to leave out. `depth` (default `1`) also embeds the remotes those remotes declare:
+set `depth: 2` when a remote the host loads loads remotes of its own (a Native
+Shell loading a Host, for example) and those must work offline too. A remote
+below the first level that cannot be embedded only warns. With `depth` above 1, use
+`@module-federation/runtime` 2.5 or newer if a remote sets its own
+`errorLoadRemote` fallback: older runtimes drop that fallback.
+`defineConfig` from `zephyr-agent` types only the fields every integration
+accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig`.
+
+- It requires `@callstack/repack` 5.1 or newer (`ScriptManager` hooks); older
+  versions fail the build. `zephyr-native-cache` is not needed.
+- Only production builds act on it. They download each remote as resolved for
+  the platform and write `zephyr-remote-*` files where Re.Pack copies local
+  chunks (`--assets-dest` on iOS, the `--bundle-output` directory on Android).
+- A remote that did not resolve, cannot be downloaded, or has two files with the
+  same name fails the build with `ZE10039` naming it, even outside CI. Fix the
+  remote or add it to `exclude`.
+- Runtime order per remote: network, then the embedded copy
+  (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
+  A remote on its embedded copy loads only embedded files: a chunk its
+  `mf-manifest.json` does not list fails to load. Remotes below `depth` are not embedded.
+- The plugin owns `ScriptManager.shared.hooks.load`. Keep the app free of its
+  own `load` tap: one added earlier turns the embedded fallback off, and one
+  added later never runs.
+
 ## Avoid misleading fixes
 
 - Do not pass a config object to the inner call. `withZephyr()(config)` with an
