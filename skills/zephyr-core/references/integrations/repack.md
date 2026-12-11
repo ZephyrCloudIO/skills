@@ -95,7 +95,9 @@ In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfi
 to leave out. `depth` (default `1`) also embeds the remotes those remotes declare:
 set `depth: 2` when a remote the host loads loads remotes of its own (a Native
 Shell loading a Host, for example) and those must work offline too. A remote
-below the first level that cannot be embedded only warns.
+below the first level that cannot be embedded only warns. With `depth` above 1, use
+`@module-federation/runtime` 2.5 or newer if a remote sets its own
+`errorLoadRemote` fallback: older runtimes drop that fallback.
 `defineConfig` from `zephyr-agent` types only the fields every integration
 accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig`.
 
