@@ -8,7 +8,9 @@ Read the app's existing `metro.config.js`, `react-native.config.js` or
 federation configuration. Install `zephyr-metro-plugin` as a development
 dependency only when dependency changes are authorized.
 
-The integration has two separate parts:
+For a project using `nativeRuntime`, follow [Native runtime selection](#native-runtime-selection) before applying the standard upload steps.
+
+The standard integration has two separate parts:
 
 - `withZephyr()` is configuration-only and never uploads. Inside a
   `bundle-mf-host` or `bundle-mf-remote` run it targets that command's
@@ -205,6 +207,45 @@ offline should then render the remotes.
 - Do not set `global.__METRO_FEDERATION_CONFIG` by hand to silence the missing
   config error. Fix the `withModuleFederation` wrapping in `metro.config.js`.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.
+
+## Native runtime selection
+
+Use the opt-in pilot only with a supporting SDK, API and Zephyr-hosted
+Cloudflare worker. Confirm both apps are public and in one project, with one
+Metro remote and a standard environment hostname per OS. Keep any existing
+protections. Stop on unsupported settings, private apps, nested remotes,
+environment overrides or approval-gated targets.
+
+1. Generate a private record per platform with
+   `createNativeShellRecord({ projectRoot, platform, shellApplicationUid, shared, capabilities })`
+   from `zephyr-metro-plugin`. Use the shell's actual singleton shares and
+   installed Expo version. Keep the record with the store build. An update
+   for an older build needs that build's record. Never compare a remote's
+   Expo fingerprint to a shell's fingerprint.
+2. Set `nativeRuntime` in each app's `zephyr.config.*`. Use `role: 'remote'`
+   and `shellRecord: '../shell/native-${target}.json'` in the remote. Keep
+   the literal placeholder. Supply any required `capabilities`. Apply
+   `withZephyr()` before `withModuleFederation` in the remote. Require
+   exact shares with `import: false` in the remote and eager providers in
+   the shell. Fix any missing modules or permissions before proceeding.
+3. An authorized remote upload with a Zephyr CI token stages a version.
+   Capture the snapshot, version ID, immutable manifest URL and SHA-256 of
+   its exact uncompressed bytes. The host uses `role: 'shell'` with the
+   same record, `dependencyUrlMode: 'version'`, `embedRemotes: true` and
+   `nativeRuntime.selection` containing `applicationUid`, `manifestUrl`,
+   `manifestDigest`, `origin` and `environmentId`. Use the remote app UID
+   and the matching environment origin and UUID. Omit `runtimeManifest`.
+4. Register the cache before loading the remote. Call
+   `ZephyrNativeCache.confirmNativeRelease()` only after its first healthy
+   render. Test an offline install, a cold restart, an older binary and
+   failed activation recovery. A build or stage is separate from promotion.
+5. For an authorized promotion, check the exact store build, snapshot,
+   OS and runtime ID. Use the application native-releases API with the
+   expected revision and a fresh operation UUID. Reuse the UUID only for
+   an identical retry. Verify the descriptor at
+   `/.well-known/zephyr/native/v1/{platform}/{runtimeId}.json` on the
+   environment host. Never substitute a default alias for a missing
+   selection. Roll back only to a previous approval for that runtime.
 
 ## Verify completion
 
