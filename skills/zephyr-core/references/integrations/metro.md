@@ -234,7 +234,7 @@ environment overrides or approval-gated targets.
    same record, `dependencyUrlMode: 'version'`, `embedRemotes: true` and
    `nativeRuntime.selection` containing `applicationUid`, `manifestUrl`,
    `manifestDigest`, `origin` and `environmentId`. Use the remote app UID
-   and the matching environment origin and UUID. Omit `runtimeManifest`.
+   and the matching environment origin and lowercase UUID. Omit `runtimeManifest`.
 4. Register the cache before loading the remote. Call
    `ZephyrNativeCache.confirmNativeRelease()` only after its first healthy
    render. Test an offline install, a cold restart, an older binary and
@@ -242,10 +242,18 @@ environment overrides or approval-gated targets.
 5. For an authorized promotion, check the exact store build, snapshot,
    OS and runtime ID. Use the application native-releases API with the
    expected revision and a fresh operation UUID. Reuse the UUID only for
-   an identical retry. Verify the descriptor at
-   `/.well-known/zephyr/native/v1/{platform}/{runtimeId}.json` on the
-   environment host. Never substitute a default alias for a missing
-   selection. Roll back only to a previous approval for that runtime.
+   an identical retry by the same actor. After a timeout or 503, inspect
+   history for a pending write before retrying. Confirm edge publication.
+6. Verify the revision, snapshot and digest at
+   `/.well-known/zephyr/native/v1/{environmentId}/{platform}/{runtimeId}.json`
+   on the environment host. Each selection uses a separate `ze_envs` key.
+   The worker resolves the active snapshot locally. Allow for KV propagation
+   before declaring success. Never edit KV directly, call the API from the
+   device or substitute the ordinary URL on a miss.
+7. Roll back with a new revision targeting a previously approved snapshot
+   for the same fingerprint. Revoke with `?revoke=true` to stop future
+   lookups. Check history and the public route. Revocation leaves existing
+   cached and embedded copies on devices.
 
 ## Verify completion
 
