@@ -43,6 +43,12 @@ depend on the target. An edge may report the limit and the size after encoding.
 An older edge or proxy may return HTTP 413 without specifying the limit.
 Look for `skipped_too_large` in upload telemetry for the affected build.
 
+On Akamai, EdgeKV has a 500 KB budget per encoded value (500,000 bytes).
+HTML, Zephyr manifests and snapshots stay in EdgeKV. Eligible larger assets
+use a configured Object Storage bucket, with a 5 GB limit per PUT (5,000,000,000
+bytes after compression). If a required snapshot or manifest override exceeds
+the EdgeKV budget, publication stops with `rejected_too_large`.
+
 The skipped file is unavailable on that target. Keep a skipped source map separately
 for debugging. For a runtime bundle, reduce or split it and redeploy before promoting
 the version. Test loading the bundle from the affected target.
