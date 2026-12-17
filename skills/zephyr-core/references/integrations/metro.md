@@ -8,7 +8,9 @@ Read the app's existing `metro.config.js`, `react-native.config.js` or
 federation configuration. Install `zephyr-metro-plugin` as a development
 dependency only when dependency changes are authorized.
 
-The integration has two separate parts:
+For a project using `nativeRuntime`, follow [Native runtime selection](#native-runtime-selection) before applying the standard upload steps.
+
+The standard integration has two separate parts:
 
 - `withZephyr()` is configuration-only and never uploads. Inside a
   `bundle-mf-host` or `bundle-mf-remote` run it targets that command's
@@ -205,6 +207,64 @@ offline should then render the remotes.
 - Do not set `global.__METRO_FEDERATION_CONFIG` by hand to silence the missing
   config error. Fix the `withModuleFederation` wrapping in `metro.config.js`.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.
+
+## Native runtime selection
+
+Use this pilot only after the supporting API and hosted Cloudflare worker
+are available. Check that each app is public in the same project. Use the
+shell's canonical environment per OS. Stop for protection, approval gates,
+locks, overrides, custom hosts, nested remotes or private apps. Preserve
+existing controls and the ordinary URL used by pre-pilot binaries.
+
+1. In the shell, configure `shareStrategy: 'loaded-first'`, distinct names
+   and non-overlapping aliases. Use eager, exact singleton providers.
+   Generate a private record per platform and build profile with
+   `createNativeShellRecord({ projectRoot, platform, shellApplicationUid, shared, capabilities })`
+   from `zephyr-metro-plugin`. Archive it with the binary. The runtime ID
+   identifies the shell. Never compare whole shell and remote hashes.
+2. With authorization to manage shell settings, POST `{record, allowedRemoteApplicationUids}`
+   to `/v2/application/{organization}/{project}/{shell}/native-runtimes`.
+   Supply the complete remote UID list. Registration is immutable.
+3. Stage each remote once per OS through attributed CI. In its Zephyr config
+   set `nativeRuntime: {role: 'remote', capabilities: []}`, declaring any
+   native requirements that imports cannot reveal. Omit `shellRecord`.
+   Apply `withZephyr()` before `withModuleFederation`. Consume exact singleton
+   shares with `import: false`. Metro records transitive native imports,
+   Expo and React Native, shares and capabilities. Save the version UUID,
+   snapshot ID, immutable manifest URL, manifest digest and requirements digest.
+4. Staging and registration can occur in either order. With the same API
+   prefix, check `{remote}/native-runtime-matches?versionId={versionUuid}`
+   and `{shell}/native-runtimes?platform={os}&runtimeId={runtimeId}`.
+   Check the same OS, exact required native versions and source hashes,
+   exact required shares and all required capabilities. Extra providers
+   are allowed. A match never authorizes promotion.
+5. The shell uses `dependencyUrlMode: 'version'`, `embedRemotes: true`,
+   `nativeRuntime.role: 'shell'` and `shellRecord: './native-${target}.json'`.
+   Keep the placeholder literal. Set `nativeRuntime.selection` to the
+   canonical HTTPS `origin`, lowercase `environmentId` and `remotes` keyed
+   by federation name. Pin `applicationUid`, `manifestUrl`, `manifestDigest`
+   and `requirementsDigest` per key. Verify hashes of the raw uncompressed
+   bytes. Omit `runtimeManifest`, `ZE_PUBLIC_*` and `ZE_DISABLED`.
+6. Register the cache before loading any remote. Confirm each remote
+   from its own healthy screen with `ZephyrNativeCache.confirmNativeRelease('checkout')`.
+   Test cold and offline starts, two shells reusing an upload, a missing
+   module, and a failed activation with an unaffected peer.
+7. For an explicitly authorized release, GET history on the shell's
+   `native-releases` endpoint with `deployTargetId`, `platform`, `runtimeId`
+   and remote `applicationUid`. POST the tested pair including those fields,
+   `deployTarget: 'environment'`, `shellApplicationUid`, `id`, `snapshot_id`,
+   `storeBuildId`, `tested: true`, `expectedRevision` and a new `operationId`
+   UUID. Start at zero. Check history after timeout or 503 and retry identical
+   pending operations as the same actor. Never promote all matches implicitly.
+8. Verify the acknowledged snapshot, digests and revision at
+   `/.well-known/zephyr/native/v1/{environmentId}/{platform}/{runtimeId}/{applicationUid}.json`.
+   Allow for KV propagation. The worker selects one remote from the
+   runtime's `ze_envs` record. Never edit KV directly, scan history on the
+   phone or fall through to an ordinary alias on a miss.
+9. Roll back the affected pair with `?is-rollback=true` and a previously
+   approved snapshot at a higher revision. Use `?revoke=true` to stop future
+   lookups. Check history, the public route and peer selections. Existing
+   installed and cached copies survive revocation.
 
 ## Verify completion
 
