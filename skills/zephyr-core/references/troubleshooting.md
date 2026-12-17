@@ -35,6 +35,18 @@ Common symptoms:
 - build accepts config but publish fails later
 - a permission profile denies the deploy (`ZE10038`): see Deploy denied
 
+### File skipped because it exceeds the storage limit
+
+When an edge reports that it skipped an oversized file, the CLI warns and continues
+the deployment. The warning names the file, provider, target and file size. Limits
+depend on the target. An edge may report the limit and the size after encoding.
+An older edge or proxy may return HTTP 413 without specifying the limit.
+Look for `skipped_too_large` in upload telemetry for the affected build.
+
+The skipped file is unavailable on that target. Keep a skipped source map separately
+for debugging. For a runtime bundle, reduce or split it and redeploy before promoting
+the version. Test loading the bundle from the affected target.
+
 ### Zephyr unreachable
 
 Error code `ZE50001` (category `unreachable`) means the plugin could not reach Zephyr
