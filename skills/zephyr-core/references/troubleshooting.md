@@ -37,11 +37,17 @@ Common symptoms:
 
 ### File skipped because it exceeds the storage limit
 
-When an edge reports that it skipped an oversized file, the CLI warns and continues
-the deployment. The warning names the file, provider, target and file size. Limits
-depend on the target. An edge may report the limit and the size after encoding.
-An older edge or proxy may return HTTP 413 without specifying the limit.
-Look for `skipped_too_large` in upload telemetry for the affected build.
+The CLI warns once per file on each edge that declines it and continues deploying.
+The warning names the file, provider, target and file size. The edge may also
+report its limit and the size after encoding. A file upload or signed PUT can
+return HTTP 413 without a limit. A 413 while requesting a signed URL, uploading
+a required snapshot or publishing still fails the operation.
+
+Find the build's `zeBuildId` in the logs and check `snapshot:assets:upload:skipped`
+events for `skipped_too_large`. Check each affected environment. The upload
+summary counts successful writes to the primary edge, and the CLI leaves
+skipped hashes out of its cache. Older edges that acknowledge uploads before
+storage fails may give the CLI no warning to show.
 
 On Akamai, EdgeKV has a 500 KB budget per encoded value (500,000 bytes).
 HTML, Zephyr manifests and snapshots stay in EdgeKV. Eligible larger assets
@@ -49,9 +55,10 @@ use a configured Object Storage bucket, with a 5 GB limit per PUT (5,000,000,000
 bytes after compression). If a required snapshot or manifest override exceeds
 the EdgeKV budget, publication stops with `rejected_too_large`.
 
-The skipped file is unavailable on that target. Keep a skipped source map separately
-for debugging. For a runtime bundle, reduce or split it and redeploy before promoting
-the version. Test loading the bundle from the affected target.
+A successful deployment can leave a runtime file unavailable, even on an
+environment that already points to the new version. Check the affected URL,
+reduce or split the bundle, redeploy and verify that the app loads. Keep a
+skipped source map separately for debugging.
 
 ### Zephyr unreachable
 
