@@ -51,10 +51,13 @@ module.exports = {
 For RNEF, add `zephyrMetroRNEFPlugin()` to the existing `plugins` array of
 `rnef.config.mjs` instead. Merge rather than replace existing entries.
 
-The package declares peers `metro >=0.70.0` and `react-native >=0.60.0`. The
-commands are stricter: `@module-federation/metro@2.9.0` declares Metro packages
-`^0.82.1`, `react-native >=0.79.0`, and `@babel/types ^7.25.0`. Upgrade only
-when authorized.
+Check the installed `@module-federation/metro` peer ranges, not just those of
+`zephyr-metro-plugin`. Keep `metro`, `metro-config`, `metro-file-map`,
+`metro-resolver` and `metro-source-map` on the version selected by React Native
+or Expo. For example, React Native 0.89.1 uses Metro 0.88, outside the peers of
+`@module-federation/metro` 2.9.7. Verify the federation package supports the
+installed Metro version and React Native's startup entry before upgrading.
+Do not bypass peer checks or downgrade Metro independently.
 
 ## Configure Module Federation and platforms
 
@@ -188,6 +191,31 @@ accepts: when the file uses it, switch the file to `satisfies ZephyrMetroConfig`
 Verify by listing `zephyr-remote-*` files in the `.app` or the APK
 (`unzip -l app-release.apk | grep zephyr-remote-`). A fresh install launched
 offline should then render the remotes.
+
+## Verify a Metro OTA update
+
+Use a release build with `zephyr-native-cache` registered in the shell and
+`zephyr-native-cache/runtime-plugin` in its federation `runtimePlugins`.
+Use separate environments per platform and native compatibility generation.
+After changing React Native or a native dependency, build a new shell and
+keep its remotes separate from those used by older installations.
+
+1. Open the remote online. Change only an exposed component, publish the
+   remote and select it in the same environment. Confirm that the exposed
+   bundle hash changed, even if the container hash stayed the same.
+2. Check for updates. The shell should report a pending update while the old
+   component is still visible. Apply it, then verify the new component and
+   the unchanged native build number. A cold start online alone does not
+   prove that polling or caching worked.
+3. With embedded remotes enabled, stop the app and restart offline. Expect
+   the updated component, not the original embedded copy.
+
+If a changed split bundle is logged as `skip (no hash)` and later
+`prefetched bundle` instead of an update, compare the requested URL with
+the URL from the manifest. Metro 0.88 adds `platform=ios` or
+`platform=android` to release split requests. Use a cache version that
+recognizes both forms on the current platform. `zephyr-native-cache` 1.11.0
+does not. Keep platform-specific URLs intact.
 
 ## Avoid misleading fixes
 
