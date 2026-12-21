@@ -74,7 +74,10 @@ place credentials in `ZE_PUBLIC_*` values, which are client-visible.
   they would be passed to the build tool instead of ze-cli.
 - Do not stack `ze-cli` on top of a build that already runs a Zephyr bundler
   plugin; that publishes twice.
-- For `ZD0501`, replace the obsolete watch command with the bundler’s own watch mode.
+- For `ZD0501`, replace `ze-cli watch` with the bundler’s watch mode, even
+  when flags such as `--verbose` precede `watch`. Remove the retired CLI
+  `--debounce` option and its value. Leave flags that belong to the wrapped
+  build command alone.
 - Branch on doctor's `status`, `exitCode`, and finding `code`, not message text.
   Doctor exits `0` when healthy, `1` with findings, `2` for an invalid project
   path or manifest, and `3` when the scan cannot complete. Its deepest checks
