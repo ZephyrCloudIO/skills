@@ -50,10 +50,12 @@ skipped hashes out of its cache. Older edges that acknowledge uploads before
 storage fails may give the CLI no warning to show.
 
 On Akamai, EdgeKV has a 500 KB budget per encoded value (500,000 bytes).
-HTML, Zephyr manifests and snapshots stay in EdgeKV. Eligible larger assets
-use a configured Object Storage bucket, with a 5 GB limit per PUT (5,000,000,000
-bytes after compression). If a required snapshot or manifest override exceeds
-the EdgeKV budget, publication stops with `rejected_too_large`.
+HTML, Zephyr manifests and snapshots stay in EdgeKV. Only the primary edge
+can use a configured Akamai Object Storage bucket for eligible larger assets,
+with a 5 GB limit per PUT (5,000,000,000 bytes after compression). Separate
+Akamai environment edges receive files directly in EdgeKV. If a required
+snapshot or manifest override exceeds the EdgeKV budget, publication stops
+with `rejected_too_large`.
 
 A successful deployment can leave a runtime file unavailable, even on an
 environment that already points to the new version. Check the affected URL,
