@@ -46,19 +46,23 @@ a required snapshot or publishing still fails the operation.
 Find the build's `zeBuildId` in the logs and check `snapshot:assets:upload:skipped`
 events for `skipped_too_large`. Check each affected environment. The upload
 summary counts successful writes to the primary edge, and the CLI leaves
-skipped hashes out of its cache. Older edges that acknowledge uploads before
-storage fails may give the CLI no warning to show.
+skipped hashes out of its cache. With `ze-cli deploy --format json`, check
+`skippedFiles` for affected paths and targets. Clients through 1.11.0 lack
+these warnings. Older edges that acknowledge a write before storage fails
+may give even an updated CLI no warning to show.
 
-On Akamai, EdgeKV has a 500 KB budget per encoded value (500,000 bytes).
-HTML, Zephyr manifests and snapshots stay in EdgeKV. Only the primary edge
-can use a configured Akamai Object Storage bucket for eligible larger assets,
-with a 5 GB limit per PUT (5,000,000,000 bytes after compression). Separate
-Akamai environment edges receive files directly in EdgeKV. If a required
-snapshot or manifest override exceeds the EdgeKV budget, publication stops
-with `rejected_too_large`.
+On Akamai, EdgeKV accepts up to **999,999 encoded bytes** per value. The
+500 KB (500,000 encoded bytes) threshold only controls routing. Above it,
+the CLI sends eligible files to the primary edge's configured Object Storage
+bucket, with a 5 GB limit per PUT (5,000,000,000 bytes after compression).
+Without a bucket, files can still use the full EdgeKV capacity. Separate
+Akamai environment edges receive files directly in EdgeKV. HTML, Zephyr
+manifests and snapshots stay in EdgeKV. If a required snapshot or manifest
+override exceeds 999,999 encoded bytes, publication stops with
+`rejected_too_large`.
 
-A successful deployment can leave a runtime file unavailable, even on an
-environment that already points to the new version. Check the affected URL,
+A file size warning alone does not stop deployment or environment promotion.
+A successful deployment can leave a runtime file unavailable. Check the affected URL,
 reduce or split the bundle, redeploy and verify that the app loads. Keep a
 skipped source map separately for debugging.
 
