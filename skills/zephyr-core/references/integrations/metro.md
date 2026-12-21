@@ -217,6 +217,11 @@ the URL from the manifest. Metro 0.88 adds `platform=ios` or
 recognizes both forms on the current platform. `zephyr-native-cache` 1.11.0
 does not. Keep platform-specific URLs intact.
 
+To check duplicate downloads, open a lazy component while an update check
+is fetching its split bundle. For the same platform and manifest hash,
+expect one bundle download and a working component. Count bundle transfers,
+not manifest or version lookups. A different hash needs its own download.
+
 ## Avoid misleading fixes
 
 - Do not expect `withZephyr()` alone to deploy. Its success log states that no
