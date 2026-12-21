@@ -35,6 +35,39 @@ Common symptoms:
 - build accepts config but publish fails later
 - a permission profile denies the deploy (`ZE10038`): see Deploy denied
 
+### File skipped because it exceeds the storage limit
+
+Start with the local warning. It names the file, provider, target and file size
+once per affected edge. The CLI continues deploying, even with
+`ZE_FAIL_BUILD=true` or `ZE_CI_TOKEN`. **An environment can move to a version
+with a missing runtime file.** Check the affected URL, reduce or split the
+bundle, redeploy and verify that the app loads. Keep a skipped source map
+separately for debugging. The upload summary counts successful writes to
+the primary edge. The CLI leaves skipped hashes out of its cache.
+
+With `ze-cli deploy --format json`, inspect `skippedFiles` for affected paths
+and targets. Bundler integrations that support `onDeployComplete` expose the
+same list on the hook argument. Both report skips after deployment. If you
+have access to remote logs, filter by `zeBuildId` and look for
+`snapshot:assets:upload:skipped` events with the `skipped_too_large` outcome.
+
+Updated edges return HTTP 413 to CLI versions through 1.11.0, which fail the
+upload. Upgrade the CLI or reduce the file size. Older edges may acknowledge
+a write before storage rejects it, leaving even an updated CLI unable to warn.
+With an updated client, HTTP 413 on a file upload or signed PUT produces a
+warning. A 413 when requesting a signed URL, uploading a required snapshot
+or publishing still fails the operation.
+
+On Akamai, EdgeKV accepts up to **999,999 encoded bytes** per value. The
+500,000-byte threshold only controls routing to a configured Object Storage
+bucket on the primary edge (up to 5 GB after compression per PUT).
+Without a bucket, the full EdgeKV capacity remains
+available. HTML, XHTML, SVG, XML, `.gz` files, Zephyr manifests, snapshots and
+uploads to separate Akamai environment edges stay in EdgeKV. An oversized
+required snapshot or manifest override stops publication with
+`rejected_too_large`. See “Oversized asset warnings” in the installed
+`zephyr-cli` README for the limits and CI checks for your version.
+
 ### Zephyr unreachable
 
 Error code `ZE50001` (category `unreachable`) means the plugin could not reach Zephyr
