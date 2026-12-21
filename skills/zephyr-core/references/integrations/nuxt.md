@@ -30,8 +30,8 @@ module, and `ZephyrNuxtOptions` types the `zephyr` key. Do not add
 
 This module does not configure Module Federation and does not resolve
 `zephyr:dependencies` into remote URLs. Its `mfConfigs` and `federation`
-options are publication metadata forwarded unchanged and are required only for
-TAP packages. Read [output and snapshots](nuxt-output-and-snapshots.md)
+options are optional publication metadata forwarded unchanged.
+Read [output and snapshots](nuxt-output-and-snapshots.md)
 before setting them. The shared `zephyr-module-federation` guide covers the
 cross-project host and remote model.
 
@@ -58,8 +58,6 @@ for static sites, custom output paths, or `app.baseURL`.
   With it set, the skip logs `SSR snapshot requested but no entrypoint found.`
 - Do not trust an explicit `entrypoint` blindly; the module normalizes it but
   never checks that the file exists. Prefer auto-detection.
-- Do not set `target: 'tap-app'` on an ordinary app. TAP requires paired
-  federation metadata and changes how public files are mapped.
 - Do not treat a successful `nuxt build` as publication. Upload errors are
   logged and the build continues unless `ZE_FAIL_BUILD=true` is set. By default, a
   CI build with `ZE_CI_TOKEN` set fails too. A denied deploy (`ZE10038`) fails any

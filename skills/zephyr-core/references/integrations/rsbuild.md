@@ -20,7 +20,7 @@ export default defineConfig({
 ```
 
 In a real config, keep plugins such as `pluginReact()` and add `withZephyr()`
-beside them. The options are `target` (`web`, `ios`, `android`, or `tap-app`),
+beside them. The options are `target` (`web`, `ios`, or `android`),
 `wait_for_index_html`, `hooks.onDeployComplete`, `snapshotType`, and
 `entrypoint`. The options type is not exported from the package entry; use
 `Parameters<typeof withZephyr>[0]` when a named type is needed.
@@ -70,8 +70,6 @@ Node-target environments make the snapshot SSR. For SSR entrypoints, the
   Zephyr plugin and an independent publication to each compiler.
 - Do not set `snapshotType: 'ssr'` without a server environment that emits the
   `entrypoint`. Publication fails when the entrypoint is not emitted.
-- Do not copy the README's `target: 'tap-app'` options example into an ordinary
-  web app. That target is for SDK-locked mini-app output.
 - Do not treat a finished Rsbuild build as a deployment. Check Zephyr's
   publication output and version URL separately.
 - Do not put credentials in `ZE_PUBLIC_*`; those values are client-visible.

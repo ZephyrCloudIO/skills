@@ -44,7 +44,7 @@ The `zephyr:` registry prefix is optional in current docs.
 
 ## `${target}` placeholder
 
-The SDK replaces `${target}` in a selector with the build target (`web`, `ios`, `android`, or `tap-app`) before resolving it. Use it when a remote keeps one environment or tag per platform, which React Native remotes need because an environment points to a single version:
+The SDK replaces `${target}` in a selector with the build target (`web`, `ios`, or `android`) before resolving it. Use it when a remote keeps one environment or tag per platform, which React Native remotes need because an environment points to a single version:
 
 ```json
 {
