@@ -60,8 +60,9 @@ rebuilds, such as `rsbuild build --watch`.
 ## Manage a stable CI preview tag
 
 Check that `ze-cli --help` lists `tag` first: older versions interpret unknown
-commands as builds. With permission to manage the existing application's tags,
-ensure the tag **before** publishing through the usual CLI or bundler plugin:
+commands as builds. These commands require the scoped CI preview tag API
+and `ZE_CI_TOKEN` alone. Set `TAG` to `eph-pr-<number>` for the pull request.
+Ensure it **before** publishing through the usual CLI or bundler plugin:
 
 ```bash
 ze-cli tag ensure "$TAG" --app "$APP_UID" --branch "$SOURCE_BRANCH" --ci true --format json
