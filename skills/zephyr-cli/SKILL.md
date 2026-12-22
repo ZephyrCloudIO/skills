@@ -73,8 +73,10 @@ unlocked tag matches the branch and CI, regardless of contributor. A conflict
 with different rules is an error, not permission to overwrite the tag. Use the
 returned `url` and verify it serves the new build after deployment.
 
-Record `id` when `created` is true. Keep it across retries. Only remove a tag
-owned by this lifecycle, using the original name, branch and recorded ID:
+Save the returned `id` before building. If the response was lost, repeat `ensure`
+with the same CI token, application, PR tag and branch. `created: false` can
+mean a retry recovered the original ID. Stop on conflict or a changed ID.
+Only remove this lifecycle's tag with its original identity:
 
 ```bash
 ze-cli tag delete "$TAG" --app "$APP_UID" --branch "$SOURCE_BRANCH" --ci true --id "$TAG_ID" --format json
