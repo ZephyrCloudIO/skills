@@ -23,7 +23,7 @@ export default withZephyr()(config);
 ```
 
 A function config can return `withZephyr()({ ... })` the same way. The supported
-options are `target` (`web`, `ios`, `android`, or `tap-app`), `wait_for_index_html`,
+options are `target` (`web`, `ios`, or `android`), `wait_for_index_html`,
 `hooks.onDeployComplete`, and, for config arrays only, `snapshotType` and
 `entrypoint`. Options prefixed with `__` are reserved for framework adapters.
 Rsbuild and Modern.js apps should use their dedicated Zephyr plugins, which
@@ -73,8 +73,6 @@ compiler succeeds. For arrays, SSR layouts, `ZE_PUBLIC_*` rewrites,
   `composePlugins` step. Zephyr will not see their remotes or exposes.
 - Do not wrap each element of a config array separately, and do not also add
   `new ZeRspackPlugin(...)` by hand. Both produce duplicate or split publications.
-- Do not copy the README's `target: 'tap-app'` example into an ordinary web app.
-  That target skips remote rewrites and `ZE_PUBLIC_*` handling for SDK-locked output.
 - Do not rely on the README's "Rspack 0.3 or higher". The package's peer range is
   `@rspack/core` `^1.0.0 || ^2.0.0-0`.
 - Do not treat a finished Rspack build as a deployment. Single-config

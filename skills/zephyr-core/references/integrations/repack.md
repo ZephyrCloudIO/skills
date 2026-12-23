@@ -49,6 +49,9 @@ plugin's `remotes`, resolves them for the platform being built, and rewrites
 each resolved remote to a plain `name@url` string. Re.Pack remotes do not get
 the browser runtime-loader code used by web bundlers. Use the
 `zephyr-module-federation` guide for host/remote wiring and build order.
+To consume per-platform remote environments from one selector, use the
+`${target}` placeholder (`remote@dev-${target}` resolves `dev-ios` or
+`dev-android`); see the `zephyr-module-federation` remote-resolution reference.
 
 A host keeps its local remote declarations; Zephyr replaces those it resolves:
 
@@ -63,7 +66,7 @@ new Repack.plugins.ModuleFederationPluginV2({
 
 The build target is `ios` or `android`. By default it is Re.Pack's `platform`,
 so each platform build resolves and publishes separately. Any other platform
-or `target`, including `tap-app`, throws before your config function runs or a
+or `target` throws before your config function runs or a
 Zephyr build starts. With a `var` or unset library type, the container `name`
 must be a valid JavaScript identifier, such as `MobileCart`, not `mobile-cart`.
 
@@ -75,6 +78,83 @@ uploaded. The optional `hooks.onDeployComplete` callback receives
 the deployment URL after upload; a failing hook is logged and does not fail
 the build. The deployment plugin does not skip development compilations, so
 publish through the app's existing production bundle command for each platform.
+
+## Set the Build Env
+
+`buildEnv` is the config-file form of `ZE_ENV`: the Build Env of the upload,
+which a tag's **Build Env** condition matches. It is not the name of an
+application environment. A tag rule "Build Env is `production-ios`" picks up
+builds whose Build Env is `production-ios`. Release builds bundle inside Xcode,
+Gradle or EAS Build, which do not pass shell or `package.json` script variables
+on, so set it in the app's `zephyr.config.*`; `${target}` becomes the build
+target:
+
+```javascript
+// zephyr.config.cjs
+module.exports = {
+  buildEnv: 'production-${target}', // production-ios, production-android
+};
+```
+
+Write it in plain quotes, not a template literal. A non-empty `ZE_ENV` wins
+over the file, for a one-off CI override. The build log names the source:
+`Using build env: production-ios (from zephyr.config)`. A plugin that rejects
+the field as unknown (`ZE40002`) predates it; upgrade when authorized, or set
+`ZE_ENV` in each native build. Only the `${target}` placeholder is accepted;
+any other `${...}` fails config validation.
+
+A committed `buildEnv` applies to every upload, from any machine and branch, so
+a local release build moves a tag whose only condition is that Build Env.
+When setting it up, either add an `isCI` or branch condition to the tag, or
+set it only for CI builds:
+
+```javascript
+// zephyr.config.cjs
+module.exports = {
+  buildEnv: process.env.CI ? 'production-${target}' : undefined, // undefined: no Build Env
+};
+```
+
+## Embed remotes for first-launch offline (optional)
+
+Only when the user asks for remotes that load on a first launch without
+network. Set `embedRemotes` in `zephyr.config.*`. It is not a `withZephyr()`
+option. Type the file with `ZephyrRepackConfig`, exported by
+`zephyr-repack-plugin`:
+
+```ts
+// zephyr.config.ts
+import type { ZephyrRepackConfig } from 'zephyr-repack-plugin';
+
+export default { embedRemotes: { exclude: ['analytics'] } } satisfies ZephyrRepackConfig;
+```
+
+In a JS config, use `/** @type {import('zephyr-repack-plugin').ZephyrRepackConfig} */`.
+`true` embeds every declared remote; `exclude` lists remote names, at any level,
+to leave out. `depth` (default `1`) also embeds the remotes those remotes declare:
+set `depth: 2` when a remote the host loads loads remotes of its own (a Native
+Shell loading a Host, for example) and those must work offline too. A remote
+below the first level that cannot be embedded only warns. With `depth` above 1, use
+`@module-federation/runtime` 2.5 or newer if a remote sets its own
+`errorLoadRemote` fallback: older runtimes drop that fallback.
+`defineConfig` from `zephyr-agent` types only the fields every integration
+accepts: when the file uses it, switch the file to `satisfies ZephyrRepackConfig`.
+
+- It requires `@callstack/repack` 5.1 or newer (`ScriptManager` hooks); older
+  versions fail the build. `zephyr-native-cache` is not needed.
+- Only production builds act on it. They download each remote as resolved for
+  the platform and write `zephyr-remote-*` files where Re.Pack copies local
+  chunks (`--assets-dest` on iOS, the `--bundle-output` directory on Android).
+- A remote that did not resolve, cannot be downloaded, or has two files with the
+  same name fails the build with `ZE10039` naming it, even outside CI. Fix the
+  remote or add it to `exclude`.
+- Runtime order per remote: network, then the embedded copy
+  (`[zephyr-embed] <remote>: network unavailable; using the copy embedded in the app`).
+  A remote on its embedded copy loads only embedded files: a chunk its
+  `mf-manifest.json` does not list fails to load. Remotes below `depth` are not embedded.
+- The plugin owns `ScriptManager.shared.hooks.load`. Keep the app free of its
+  own `load` tap: one added earlier turns the embedded fallback off, and one
+  added later never runs.
 
 ## Avoid misleading fixes
 
