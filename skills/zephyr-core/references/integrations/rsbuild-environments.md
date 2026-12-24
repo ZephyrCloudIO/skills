@@ -68,8 +68,12 @@ than hand-writing a map. [Environment variables](../env-vars.md) covers public v
 
 The coordinated build raises configuration and publication errors to Rsbuild
 instead of only logging them, and it releases the shared build so a failed
-environment cannot leave others waiting. A compilation with errors is never
-uploaded.
+environment cannot leave others waiting.
+
+A compilation with errors is never uploaded. Rsbuild reports the errors and fails
+a production build, whatever `ZE_FAIL_BUILD` is. On a dev server, the next
+compilation without errors publishes with the current output of the other
+environments. No restart is necessary.
 
 `hooks.onDeployComplete(info)` runs only after a successful publication with a
 version URL; `info.url` is that URL. The exported `onDeploymentDone()` promise
