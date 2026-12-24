@@ -4,9 +4,10 @@
 
 Read the application's existing Rollup config, its `output` entries, and the
 installed package versions before editing. Keep its inputs, outputs, and
-plugins. The package declares a `rollup` peer range of `^4.0.0`. If
-`rollup-plugin-zephyr` is missing, install it as a development dependency only
-when dependency changes are authorized.
+plugins. The package declares a `rollup` peer range of `^4.0.0 || ^5.0.0`.
+Versions up to 1.11.1 allow only Rollup 4. If `rollup-plugin-zephyr` is
+missing, install it as a development dependency only when dependency changes
+are authorized.
 
 The package has one runtime export, the named `withZephyr`. It returns a single
 Rollup plugin object, so add the call result to the existing plugin list:
