@@ -112,6 +112,27 @@ gives `ZE10038`, with the same failure policy. This includes the upload itself. 
 heading is `Denied by a permission profile (nothing changed)`: nothing is kept, and the
 write can be a settings change.
 
+### Deploy pending approval
+
+A build that prints `Deploy pending approval for <app> (version uploaded; N environments
+wait for approval)` did not fail: the version is uploaded, the other tags and
+environments moved, and each listed environment keeps its version until its deployment
+request has the approvals it needs from profile Maintainers. The build and `ze-cli
+deploy` exit 0.
+
+Each line names the environment, `pending approval`, how many approvals it needs, and
+the link to the environment page where the request is approved. When the environment
+follows a tag, the line names the tag. The last line counts the Maintainers who can
+approve each environment (never the requester, and no names or ids, because CI logs can
+be public); `nobody else can approve` means an org admin has to add a Maintainer to the
+profile first, and `unknown` means Zephyr could not read them in time.
+
+Fix it in Zephyr: open the link and ask a Maintainer of the environment's profile to
+approve. Retrying the build creates a new request for the new version and cancels the
+old one; it does not skip approval. With `--format json`, `ze-cli deploy` lists the same
+environments in `pendingApprovals`, with the request id and the link, and counts the
+ones it could not read in `pendingApprovalsUnreadable`.
+
 ### Docs drift to call out
 
 - If Rspack docs and examples disagree, prefer `zephyr-rspack-plugin` from the SDK picker and examples.
