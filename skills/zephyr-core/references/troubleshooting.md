@@ -127,6 +127,11 @@ approve each environment (never the requester, and no names or ids, because CI l
 be public); `nobody else can approve` means an org admin has to add a Maintainer to the
 profile first, and `unknown` means Zephyr could not read them in time.
 
+In GitHub Actions the run summary page has the same environments, approver counts and
+links, one section per upload, so there is no need to search the log. In a public
+repository, or when the visibility cannot be read, the summary says only that a deploy
+waits for approval. The section does not change after the decision.
+
 Fix it in Zephyr: open the link and ask a Maintainer of the environment's profile to
 approve. Retrying the build creates a new request for the new version and cancels the
 old one; it does not skip approval. With `--format json`, `ze-cli deploy` lists the same
