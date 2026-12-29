@@ -2,11 +2,11 @@
 name: zephyr-cli
 description: Upload build output to Zephyr with zephyr-cli (ze-cli); use when a
   stack has no Zephyr bundler plugin, when wrapping a build command or deploying
-  a prebuilt directory, or when running
-  ze-cli doctor to inspect project readiness.
+  a prebuilt directory, when managing branch-based CI preview tags, or when
+  running ze-cli doctor to inspect project readiness.
 metadata:
   library: zephyr-cli
-  purpose: Publish an application's existing build output through ze-cli without a bundler plugin, choosing between run, deploy, and doctor and confirming that an upload actually happened.
+  purpose: Publish build output, check readiness, or manage stable CI preview tags for an existing application.
   domain: cli
   type: core
 ---
@@ -17,7 +17,7 @@ metadata:
 
 Prefer the stack's Zephyr bundler or framework plugin when one exists; the
 bundled `zephyr-core` skill lists them. A plugin observes the real build graph,
-while `ze-cli` only uploads a directory. Use `ze-cli` for stacks without a
+while `ze-cli deploy` uploads a directory. Use `ze-cli` for stacks without a
 plugin, such as plain `tsc`, `esbuild`, or `swc` builds, or for output produced
 elsewhere.
 
@@ -57,6 +57,31 @@ For prebuilt Module Federation output, pass `--metadata <path>` if the build
 emits a JSON publication sidecar. Use the bundler’s own watch mode for local
 rebuilds, such as `rsbuild build --watch`.
 
+## Manage a stable CI preview tag
+
+Check that `ze-cli --help` lists `tag` first: older versions interpret unknown
+commands as builds. These commands require the scoped CI preview tag API
+and `ZE_CI_TOKEN` alone. Set `TAG` to `eph-pr-<number>` for the pull request.
+Ensure it **before** publishing through the usual CLI or bundler plugin:
+
+```bash
+ze-cli tag ensure "$TAG" --app "$APP_UID" --branch "$SOURCE_BRANCH" --ci true --format json
+```
+
+Use the lowercase `app.project.org` UID and the exact PR head branch. The
+unlocked tag matches the branch and CI, regardless of contributor. A conflict
+with different rules is an error, not permission to overwrite the tag. Use the
+returned `url` and verify it serves the new build after deployment.
+
+Save the returned `id` before building. If the response was lost, repeat `ensure`
+with the same CI token, application, PR tag and branch. `created: false` can
+mean a retry recovered the original ID. Stop on conflict or a changed ID.
+Only remove this lifecycle's tag with its original identity:
+
+```bash
+ze-cli tag delete "$TAG" --app "$APP_UID" --branch "$SOURCE_BRANCH" --ci true --id "$TAG_ID" --format json
+```
+
 ## Authentication
 
 In an interactive terminal, Zephyr opens a browser login when no session
@@ -85,7 +110,7 @@ place credentials in `ZE_PUBLIC_*` values, which are client-visible.
 
 ## Verify completion
 
-Run the authorized command with `--verbose` to see the detected tool,
+For uploads, run the authorized command with `--verbose` to see the detected tool,
 output directory, and asset count. Confirm the output directory holds the
 expected assets and that Zephyr reports a published version URL. Without
 credentials you can verify the build and directory detection, but not
