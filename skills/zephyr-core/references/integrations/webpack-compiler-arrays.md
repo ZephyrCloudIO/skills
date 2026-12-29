@@ -10,8 +10,11 @@ from `processAssets` at the report stage, after other asset processing. With
 `wait_for_index_html: true`, the upload is deferred to `afterEmit` so HTML that
 another plugin finalizes late in the compilation is included.
 
-A compilation with errors is never uploaded. Watch rebuilds run the same hooks
-again; the plugin has no development-mode skip.
+A compilation with errors is never uploaded. The bundler reports the errors and
+fails a production build, whatever `ZE_FAIL_BUILD` is. Watch rebuilds run the
+same hooks again; the plugin has no development-mode skip. The next compilation
+without errors is uploaded, so a dev server needs no restart. In a config array,
+the correction of one compiler publishes with the current output of the others.
 
 ## Config arrays
 
