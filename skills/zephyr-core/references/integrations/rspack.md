@@ -59,6 +59,12 @@ Zephyr resolves remotes declared in the plugin together with the package's
 logged as a warning and keeps its declared URL. The `zephyr-module-federation`
 skill covers dependency declarations and build order.
 
+On a dev server (`rspack dev`), a remote keeps its declared URL when all its
+URLs point to the local computer, such as `http://localhost:3001/remoteEntry.js`.
+The host then loads the local dev server of the remote. To load a deployed
+version in development, declare the remote in `zephyr:dependencies`. A build
+always resolves these remotes.
+
 ## Choose the publication shape
 
 A single config publishes its own snapshot. An exported array is wrapped once
