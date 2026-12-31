@@ -85,6 +85,7 @@ Error code `ZE10038` (category `forbidden`) means a permission profile on an
 environment did not let the uploader deploy. Zephyr keeps the uploaded version, but no
 tag or environment of the app moves. The error is
 `ZE10038: Deploy denied for <app> (version kept, nothing moved)`.
+The error includes a version URL only when Zephyr has confirmed that target.
 
 Then it lists each denied environment, its profile, and what the uploader needs. When
 the environment follows a tag, the line names the tag. The uploader can need the Member
@@ -104,20 +105,46 @@ local build logs the error and continues, unless `ZE_FAIL_BUILD=true` or
 `failBuild: true` is set. `ze-cli deploy` exits 1 on `ZE10038` in CI and locally. With
 `--format json` it prints `error.kind: "forbidden"`.
 
-When Zephyr is slow to decide, the upload can finish without this check, and the build
-passes. If a build passes but its environments did not move, check the app in Zephyr.
+Older gateways or plugins can finish the upload before a slow permission check
+returns. If a build passes but its environments did not move, check the app in Zephyr.
 
 A Zephyr write that the API refuses with HTTP 403 and code `ENVIRONMENT_DENIED` also
 gives `ZE10038`, with the same failure policy. This includes the upload itself. Its
 heading is `Denied by a permission profile (nothing changed)`: nothing is kept, and the
 write can be a settings change.
 
+### Publication pending
+
+`Publication pending` means Zephyr queued a retry after an edge write could not
+be confirmed. Some destinations may already serve the new version. Check the
+version in Zephyr before using it or starting another deploy. The plugin omits
+deployment URLs and skips `onDeployComplete` for this upload.
+
+`ze-cli deploy <dir> --format json` exits 0 for a queued upload and includes
+`pendingPublicationId`, a null `versionUrl` and an empty `targetUrls` list.
+Check for that ID before starting steps that need a live version. Set
+`ZE_WAIT_FOR_DEPLOYMENTS=1` when the job must wait for edge confirmation.
+Older gateways can acknowledge an upload before publication finishes without
+reporting a queued retry.
+
+An unconfirmed publication or conflict (`ZE20040`) exits with a failure.
+In failure JSON schema `1.2.0`, check `error.httpStatus` and
+`error.publicationAttemptId` when present. HTTP 409 with an attempt ID
+identifies a pending replay. A 409 without one can indicate a different
+conflict. After HTTP 504, the original attempt can still finish.
+
+The agent submits build stats once, even if the connection drops or the gateway
+returns a server error. Zephyr may already have registered the build. If the
+result is unclear or HTTP 409 indicates a conflict, check the current version
+and intended release before starting another build. Never resend an older build
+to replace a newer release automatically.
+
 ### Deploy pending approval
 
 A build that prints `Deploy pending approval for <app> (version uploaded; N environments
-wait for approval)` did not fail: the version is uploaded, the other tags and
-environments moved, and each listed environment keeps its version until its deployment
-request has the approvals it needs from profile Maintainers. The build and `ze-cli
+wait for approval)` uploaded a version. If the build also prints `Publication pending`,
+check that publication finishes separately. Each listed environment keeps its version
+until its deployment request has the approvals it needs from profile Maintainers. The build and `ze-cli
 deploy` exit 0.
 
 Each line names the environment, `pending approval`, how many approvals it needs, and
