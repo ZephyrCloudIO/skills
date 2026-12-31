@@ -85,6 +85,7 @@ Error code `ZE10038` (category `forbidden`) means a permission profile on an
 environment did not let the uploader deploy. Zephyr keeps the uploaded version, but no
 tag or environment of the app moves. The error is
 `ZE10038: Deploy denied for <app> (version kept, nothing moved)`.
+The error includes a version URL only when Zephyr has confirmed that target.
 
 Then it lists each denied environment, its profile, and what the uploader needs. When
 the environment follows a tag, the line names the tag. The uploader can need the Member
@@ -125,6 +126,12 @@ Check for that ID before starting steps that need a live version. Set
 `ZE_WAIT_FOR_DEPLOYMENTS=1` when the job must wait for edge confirmation.
 Older gateways can acknowledge an upload before publication finishes without
 reporting a queued retry.
+
+The agent submits build stats once, even if the connection drops or the gateway
+returns a server error. Zephyr may already have registered the build. If the
+result is unclear or HTTP 409 indicates a conflict, check the current version
+and intended release before starting another build. Never resend an older build
+to replace a newer release automatically.
 
 ### Deploy pending approval
 
