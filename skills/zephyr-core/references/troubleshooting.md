@@ -127,6 +127,12 @@ Check for that ID before starting steps that need a live version. Set
 Older gateways can acknowledge an upload before publication finishes without
 reporting a queued retry.
 
+An unconfirmed publication or conflict (`ZE20040`) exits with a failure.
+In failure JSON schema `1.2.0`, check `error.httpStatus` and
+`error.publicationAttemptId` when present. HTTP 409 with an attempt ID
+identifies a pending replay. A 409 without one can indicate a different
+conflict. After HTTP 504, the original attempt can still finish.
+
 The agent submits build stats once, even if the connection drops or the gateway
 returns a server error. Zephyr may already have registered the build. If the
 result is unclear or HTTP 409 indicates a conflict, check the current version
